@@ -1,0 +1,51 @@
+name: 波・風予報データを更新
+
+on:
+  schedule:
+    - cron: "40 */3 * * *"   # 3時間ごと（NOAAの予報が出そろう時刻に合わせて40分）
+  workflow_dispatch:          # Actions の画面から手動でも実行できる
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wave
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: ライブラリを入れる
+        run: pip install -r requirements.txt
+
+      - name: 予報データを作る
+        run: python scripts/gen_wave.py
+
+      - name: data ブランチに置く（毎回1つのコミットに置き換えるので、リポジトリは大きくならない）
+        run: |
+          cd data
+          git init -q -b data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          git commit -q -m "予報データ $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" data
+
+      - name: 月に1回 main に記録を残す（60日動きがないと自動実行が止まるため）
+        if: github.event_name == 'schedule'
+        run: |
+          if [ "$(date -u +%d)" = "01" ] && [ "$(date -u +%H)" -lt 3 ]; then
+            date -u +%Y-%m-%d > keepalive.txt
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add keepalive.txt
+            git commit -q -m "keepalive $(date -u +%Y-%m)" && git push -q
+          fi
