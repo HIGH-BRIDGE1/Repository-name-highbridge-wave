@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ハイブリッジ URL引き継ぎ
  * Description: 今までのサイト（high-bridge1.com）のURLを新しいサイトでもそのまま使えるようにします。ブログのカテゴリー一覧（/topics/blog/ など）の表示と、旧サイトの画像・ページからの転送、2027年2月26日までの今のお店の案内、ブログ一覧の写真もここで行います。止めるとブログ一覧が表示されなくなります。
- * Version: 1.2.0
+ * Version: 1.2.1
  * Requires PHP: 7.4
  */
 
@@ -190,3 +190,16 @@ add_action( 'parse_request', function ( $wp ) {
 	wp_redirect( 'https://high-bridge1.com' . ( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '/' ), 301 );
 	exit;
 }, 0 );
+
+/**
+ * 旧サイト（静的HTML）のページは、見たことのある人のブラウザに長く残り、切り替え後も前のページが出てしまう。
+ * 新しいページを開いたときに1回だけ、旧サイトと同じURLを取り直して、残っている前のページを入れ替える
+ */
+add_action( 'wp_footer', function () {
+	if ( 'high-bridge1.com' !== hbsw_host() || ! hbsw_before( '2028-01-01' ) ) {
+		return;
+	}
+	$paths = array( '/', '/about/', '/diving/', '/diving-spot/', '/price/', '/faq/', '/locally/', '/contacts/', '/contacts/reserve/', '/en/', '/topics/' );
+	echo '<script>addEventListener("load",function(){try{var k="hbsw_fresh";if(localStorage.getItem(k))return;localStorage.setItem(k,"1");'
+		. wp_json_encode( $paths ) . '.reduce(function(q,p){return q.then(function(){return fetch(p,{cache:"reload"})}).then(function(r){return r.text()}).catch(function(){})},Promise.resolve())}catch(e){}})</script>' . "\n";
+}, 99 );
