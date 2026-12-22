@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ハイブリッジ URL引き継ぎ
  * Description: 今までのサイト（high-bridge1.com）のURLを新しいサイトでもそのまま使えるようにします。ブログのカテゴリー一覧（/topics/blog/ など）の表示と、旧サイトの画像・ページからの転送、2027年2月26日までの今のお店の案内、ブログ一覧の写真もここで行います。止めるとブログ一覧が表示されなくなります。
- * Version: 1.2.1
+ * Version: 1.2.2
  * Requires PHP: 7.4
  */
 
@@ -203,3 +203,10 @@ add_action( 'wp_footer', function () {
 	echo '<script>addEventListener("load",function(){try{var k="hbsw_fresh";if(localStorage.getItem(k))return;localStorage.setItem(k,"1");'
 		. wp_json_encode( $paths ) . '.reduce(function(q,p){return q.then(function(){return fetch(p,{cache:"reload"})}).then(function(r){return r.text()}).catch(function(){})},Promise.resolve())}catch(e){}})</script>' . "\n";
 }, 99 );
+
+/** Google Search Console の所有者確認（消すと、まさのアカウントで検索の成績が見られなくなる） */
+add_action( 'wp_head', function () {
+	if ( 'high-bridge1.com' === hbsw_host() && is_front_page() ) {
+		echo '<meta name="google-site-verification" content="Crb5COraKCl6iEXmFpNEaOkeyfZdvEWnkRF4x5p6fb8" />' . "\n";
+	}
+}, 1 );
