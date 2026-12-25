@@ -114,7 +114,7 @@ def page():
         H("ハイブリッジのグッズ", anchor="goods"),
         SC('[hb_shop_items kind="goods"]'),
         G([PHOTO(*x) for x in PHOTOS], "hb-shop-more"),
-        P("写真の色のほかは、在庫をお問い合わせください。ほかの雑貨は、お店でご覧ください。"),
+        P("色はどの商品も、お問い合わせください。ほかの雑貨は、お店でご覧ください。"),
     ], "hb-band--mist")
     buy = BAND([
         H("買い方・お問い合わせ", anchor="buy"),
