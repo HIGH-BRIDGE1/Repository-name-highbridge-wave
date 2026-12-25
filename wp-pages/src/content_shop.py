@@ -75,8 +75,8 @@ def page():
     head = G([
         P('<a href="/">トップ</a>　／　器材・グッズ', "hb-crumb"),
         H("器材・グッズ", 1),
-        P("自分の器材を預ける、新しい器材を選ぶ、お店のグッズを買う。ハイブリッジのお店でできることをまとめました。"),
-        UL(['<a href="#storage">器材預かり</a>', '<a href="#gear">器材の販売</a>', '<a href="#student">学生向けウェットスーツ</a>', '<a href="#fishery">漁師さん向け</a>', '<a href="#goods">グッズ</a>', '<a href="#buy">買い方</a>'], "hb-jump"),
+        P("自分の器材を預ける、新しい器材を選ぶ、手入れに出す、お店のグッズを買う。ハイブリッジのお店でできることをまとめました。"),
+        UL(['<a href="#storage">器材預かり</a>', '<a href="#gear">器材の販売</a>', '<a href="#student">学生向けウェットスーツ</a>', '<a href="#overhaul">オーバーホール</a>', '<a href="#fishery">漁師さん向け</a>', '<a href="#goods">グッズ</a>', '<a href="#buy">買い方</a>'], "hb-jump"),
     ], "hb-pagehead", tag="header")
     storage = BAND([
         H("器材預かりサービス", anchor="storage"),
@@ -102,6 +102,12 @@ def page():
         P("注文シートは印刷して、わかる所だけ書いてお店にお持ちください。採寸の数字など体の情報は、メールやLINEでは送らないでください。", "hb-note"),
         P("<strong>ご相談のときに教えてください</strong>：ほしい器材、使う時期、フィンやブーツの場合は足のサイズ。スーツのサイズは、お店で確認します。"),
     ], "hb-band--mist")
+    overhaul = BAND([
+        H("器材のオーバーホール", anchor="overhaul"),
+        P("オーバーホールは、器材を分解して点検し、傷んだ部品を取りかえる手入れです。目安は<strong>100本潜ったら、または1年か2年に1回</strong>。時期はメーカーや器材で違います。"),
+        P("値段と納期も、メーカーや器材で違います。下のフォームからお問い合わせください。確認して、メールかお電話でご連絡します。"),
+        SC("[hb_overhaul_form]"),
+    ])
     fish = BAND([
         H("漁師さん・海の仕事の方へ", anchor="fishery"),
         P("海の仕事で使うスーツや手袋も、モビーズの漁業用カタログからお取り寄せします。値段はお見積もりします。"),
@@ -109,20 +115,20 @@ def page():
         P("サイズは既製品から選ぶほか、体に合わせたオーダーができるものもあります。"),
         BTNS([BTN("電話で相談 050-1720-7001", TEL), BTN("メーカーの漁業用カタログ（2026年）", FISHCAT, "is-style-outline", True)]),
         P('船のプロペラに絡まったロープ外しなどの作業は、<a href="/underwater-work/">水中作業・捜索のご依頼</a>へどうぞ。', "hb-note"),
-    ])
+    ], "hb-band--mist")
     goods = BAND([
         H("ハイブリッジのグッズ", anchor="goods"),
         SC('[hb_shop_items kind="goods"]'),
         G([PHOTO(*x) for x in PHOTOS], "hb-shop-more"),
         P("色はどの商品も、お問い合わせください。ほかの雑貨は、お店でご覧ください。"),
-    ], "hb-band--mist")
+    ])
     buy = BAND([
         H("買い方・お問い合わせ", anchor="buy"),
         P("お店、お電話、LINEで承ります。在庫やサイズも、お気軽にお問い合わせください。"),
         BTNS([BTN("LINEで相談", LINE, "hb-btn-line", True), BTN("電話 050-1720-7001", TEL, "is-style-outline")]),
         P("お店の営業時間は11:00〜16:00、土曜日は13:00〜16:00です。火曜日・木曜日はお店がお休みです。海に出ている間は電話に出られないことがあります。", "hb-note"),
     ], "hb-band--ink")
-    return "\n\n".join([head, storage, gear, fish, goods, buy])
+    return "\n\n".join([head, storage, gear, overhaul, fish, goods, buy])
 
 
 if __name__ == "__main__":
