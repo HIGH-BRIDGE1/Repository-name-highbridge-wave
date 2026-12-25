@@ -141,7 +141,7 @@ add_shortcode( 'hb_shop_items', function ( $atts ) {
 	if ( ! $o ) {
 		return '';
 	}
-	return '<ul class="hb-shop">' . $o . '</ul>' . ( $paid ? '<p class="hb-note"><a href="/tokushoho/">特定商取引法に基づく表記</a></p>' : '' );
+	return '<ul class="hb-shop">' . $o . '</ul>' . ( $paid ? '<p class="hb-note">カードで違うサイズを買うときは、サイズごとにご注文ください。<a href="/tokushoho/">特定商取引法に基づく表記</a></p>' : '' );
 } );
 
 add_shortcode( 'hb_storage_fee', function () {
