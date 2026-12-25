@@ -17,7 +17,7 @@ const HB_ST_SET  = 22000; // 器材一式（スーツ込み）・1年（税込�
 const HB_ST_SUIT = 11000; // スーツのみ1着・1年（税込）
 const HB_ST_OPEN = '2027-02-01'; // 受付開始日（これより前は、預かり始めの日にこの日を入れておく）
 const HB_ST_CAP  = 'edit_others_posts';
-const HB_ST_SOON = 30;    // 期限が近いとみなす日数
+const HB_ST_SOON = 31;    // 期限が近いとみなす日数
 
 add_action( 'init', function () {
 	$caps = array_fill_keys( array(
@@ -81,7 +81,7 @@ function hb_st_days_left( $end ) {
 
 function hb_st_get( $id ) {
 	$d = array();
-	foreach ( array( 'no', 'tel', 'mail', 'set', 'suit', 'start', 'end', 'place', 'items', 'paid', 'returned', 'memo', 'log' ) as $k ) {
+	foreach ( array( 'no', 'tel', 'mail', 'set', 'suit', 'start', 'end', 'place', 'items', 'photo', 'paid', 'returned', 'memo', 'log' ) as $k ) {
 		$d[ $k ] = (string) get_post_meta( $id, '_hb_st_' . $k, true );
 	}
 	return $d;
@@ -115,7 +115,7 @@ function hb_st_badge( $d ) {
 	}
 	$n = hb_st_days_left( $d['end'] );
 	if ( $n < 0 ) {
-		return '<span class="hb-st-b is-over">期限切れ（' . -$n . '日すぎ）</span>';
+		return '<span class="hb-st-b is-over">期限切れ（' . -$n . '日すぎ' . ( $n < -92 ? '・3か月経過' : '' ) . '）</span>';
 	}
 	if ( $n <= HB_ST_SOON ) {
 		return '<span class="hb-st-b is-soon">' . ( $n ? 'あと' . $n . '日' : '今日まで' ) . '</span>';
@@ -150,6 +150,7 @@ function hb_st_save_box( $post ) {
 	} else {
 		echo '<p class="description">保存すると預かり番号が付きます。</p>';
 	}
+	echo '<p>' . hb_st_agree_note( $post->ID ) . '</p>'; // phpcs:ignore
 	echo '<p><button type="submit" name="save" value="1" class="button button-primary button-large" style="width:100%">保存する</button></p>';
 	if ( 'auto-draft' !== $post->post_status ) {
 		echo '<p><a class="submitdelete" style="color:#b32d2e" href="' . esc_url( get_delete_post_link( $post->ID ) ) . '">ゴミ箱へ移動</a></p>';
@@ -161,13 +162,18 @@ function hb_st_box( $post ) {
 	if ( 'auto-draft' === $post->post_status ) {
 		$d['start'] = max( HB_ST_OPEN, wp_date( 'Y-m-d' ) );
 		$d['end']   = hb_st_end_from( $d['start'] );
+		$a          = hb_st_prefill();
+		if ( $a ) {
+			$d = array_merge( $d, array_intersect_key( $a, array_flip( array( 'tel', 'mail', 'set', 'suit', 'items' ) ) ) );
+			echo '<input type="hidden" name="hb_st_agree" value="' . (int) $a['id'] . '">';
+		}
 	}
 	wp_nonce_field( 'hb_st_save', 'hb_st_nonce' );
 	$in = function ( $k, $label, $type, $extra = '' ) use ( $d ) {
 		echo '<p><label>' . esc_html( $label ) . '<input type="' . esc_attr( $type ) . '" name="hb_st[' . esc_attr( $k ) . ']" value="' . esc_attr( $d[ $k ] ) . '" ' . $extra . '></label></p>'; // phpcs:ignore
 	};
 	echo '<div class="hb-st" data-set="' . (int) HB_ST_SET . '" data-suit="' . (int) HB_ST_SUIT . '">';
-	echo '<div class="hb-st__find" data-nonce="' . esc_attr( wp_create_nonce( 'hb_st_find' ) ) . '"><label>お客様をさがす<input type="search" autocomplete="off" placeholder="お名前・電話・メールの一部"></label><span class="description">前に預かった方と、予約フォームから連絡をくれた方が出ます。選ぶとお名前・電話・メールが入ります。</span><div class="hb-st__hits" aria-live="polite"></div></div>';
+	echo '<div class="hb-st__find" data-nonce="' . esc_attr( wp_create_nonce( 'hb_st_find' ) ) . '"><label>お客様をさがす<input type="search" autocomplete="off" placeholder="お名前・ふりがな・電話・メールの一部"></label><span class="description">顧客名簿・前に預かった方・予約フォームの方が出ます。選ぶとお名前・電話・メールが入ります。</span><div class="hb-st__hits" aria-live="polite"></div></div>';
 	echo '<div class="hb-st__row">';
 	$in( 'tel', '電話番号', 'tel' );
 	$in( 'mail', 'メール（なくても可）', 'email' );
@@ -177,6 +183,7 @@ function hb_st_box( $post ) {
 	echo '</div><p class="hb-st__fee">1年分の料金（税込）：<strong>' . esc_html( number_format( hb_st_fee( $d ) ) ) . '円</strong></p>';
 	echo '<p><label><input type="checkbox" name="hb_st[paid]" value="1" ' . checked( $d['paid'], '1', false ) . '> 今の1年分のお支払いが済んでいる</label></p>';
 	echo '<p><label>預かったもの<textarea name="hb_st[items]" rows="4" placeholder="例：BC（黒・M）、レギュレーター、フィン、ドライスーツ（青）。傷や不具合があればここに">' . esc_textarea( $d['items'] ) . '</textarea></label></p>';
+	echo '<p><label><input type="checkbox" name="hb_st[photo]" value="1" ' . checked( $d['photo'], '1', false ) . '> お客様と状態を確認して、写真を撮った</label></p>';
 	echo '<div class="hb-st__row">';
 	$in( 'start', '預かり始めた日', 'date' );
 	$in( 'end', '預かりの最後の日（1年後が自動で入ります）', 'date' );
@@ -228,6 +235,9 @@ function hb_st_find_customers( $word ) {
 		}
 		$add( $v['お名前'], $v['電話'], $v['メール'], '予約フォーム' );
 	}
+	foreach ( hb_st_roster_find( $word ) as $r ) {
+		$add( $r['name'], $r['tel'], $r['mail'], '顧客名簿' );
+	}
 	return array_slice( array_values( $found ), 0, 10 );
 }
 
@@ -276,6 +286,7 @@ add_action( 'save_post_hb_storage', function ( $id ) {
 		'start'    => hb_st_date( $get( 'start' ) ),
 		'end'      => hb_st_date( $get( 'end' ) ),
 		'place'    => sanitize_text_field( $get( 'place' ) ),
+		'photo'    => $get( 'photo' ) ? '1' : '',
 		'paid'     => $get( 'paid' ) ? '1' : '',
 		'returned' => hb_st_date( $get( 'returned' ) ),
 		'memo'     => sanitize_textarea_field( $get( 'memo' ) ),
@@ -506,7 +517,7 @@ add_action( 'wp_dashboard_setup', function () {
 
 add_action( 'admin_head', function () {
 	$s = get_current_screen();
-	if ( ! $s || ( 'hb_storage' !== $s->post_type && 'dashboard' !== $s->id ) ) {
+	if ( ! $s || ( ! in_array( $s->post_type, array( 'hb_storage', 'hb_st_agree' ), true ) && 'dashboard' !== $s->id ) ) {
 		return;
 	}
 	?>
