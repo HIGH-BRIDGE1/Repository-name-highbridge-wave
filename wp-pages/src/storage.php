@@ -6,14 +6,16 @@
  *   公開URL・検索・REST API・サイトマップのどれにも出さず、編集者以上だけが使える。
  * - 預かり番号は自動、終わる日は「1年後の前日」が自動で入る（手でも直せる）。
  * - 期限の近い順に並び、「1年更新」「返却した」を一覧から押せる。
+ * - 「お客様をさがす」で、前に預かった方と予約フォームの方から名前・電話・メールを入れられる。
  * - ダッシュボードに、期限が1か月以内・期限切れの方を出す。
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const HB_ST_SET  = 22000; // 器材一式・1年（税込）
-const HB_ST_SUIT = 11000; // スーツ1着・1年（税込）
+const HB_ST_SET  = 22000; // 器材一式（スーツ込み）・1年（税込）
+const HB_ST_SUIT = 11000; // スーツのみ1着・1年（税込）
+const HB_ST_OPEN = '2027-02-01'; // 受付開始日（これより前は、預かり始めの日にこの日を入れておく）
 const HB_ST_CAP  = 'edit_others_posts';
 const HB_ST_SOON = 30;    // 期限が近いとみなす日数
 
@@ -91,7 +93,7 @@ function hb_st_kind( $d ) {
 		$k[] = '器材一式×' . (int) $d['set'];
 	}
 	if ( (int) $d['suit'] ) {
-		$k[] = 'スーツ×' . (int) $d['suit'];
+		$k[] = 'スーツだけ×' . (int) $d['suit'];
 	}
 	return $k ? implode( '・', $k ) : '（預かるもの未入力）';
 }
@@ -157,19 +159,21 @@ function hb_st_save_box( $post ) {
 function hb_st_box( $post ) {
 	$d = hb_st_get( $post->ID );
 	if ( 'auto-draft' === $post->post_status ) {
-		$d['start'] = wp_date( 'Y-m-d' );
+		$d['start'] = max( HB_ST_OPEN, wp_date( 'Y-m-d' ) );
 		$d['end']   = hb_st_end_from( $d['start'] );
 	}
 	wp_nonce_field( 'hb_st_save', 'hb_st_nonce' );
 	$in = function ( $k, $label, $type, $extra = '' ) use ( $d ) {
 		echo '<p><label>' . esc_html( $label ) . '<input type="' . esc_attr( $type ) . '" name="hb_st[' . esc_attr( $k ) . ']" value="' . esc_attr( $d[ $k ] ) . '" ' . $extra . '></label></p>'; // phpcs:ignore
 	};
-	echo '<div class="hb-st" data-set="' . (int) HB_ST_SET . '" data-suit="' . (int) HB_ST_SUIT . '"><div class="hb-st__row">';
+	echo '<div class="hb-st" data-set="' . (int) HB_ST_SET . '" data-suit="' . (int) HB_ST_SUIT . '">';
+	echo '<div class="hb-st__find" data-nonce="' . esc_attr( wp_create_nonce( 'hb_st_find' ) ) . '"><label>お客様をさがす<input type="search" autocomplete="off" placeholder="お名前・電話・メールの一部"></label><span class="description">前に預かった方と、予約フォームから連絡をくれた方が出ます。選ぶとお名前・電話・メールが入ります。</span><div class="hb-st__hits" aria-live="polite"></div></div>';
+	echo '<div class="hb-st__row">';
 	$in( 'tel', '電話番号', 'tel' );
 	$in( 'mail', 'メール（なくても可）', 'email' );
 	echo '</div><div class="hb-st__row">';
-	$in( 'set', '器材一式（' . number_format( HB_ST_SET ) . '円）の数', 'number', 'min="0" max="20" placeholder="0"' );
-	$in( 'suit', 'スーツ（1着' . number_format( HB_ST_SUIT ) . '円）の数', 'number', 'min="0" max="20" placeholder="0"' );
+	$in( 'set', '器材一式・スーツ込み（' . number_format( HB_ST_SET ) . '円）の数', 'number', 'min="0" max="20" placeholder="0"' );
+	$in( 'suit', 'スーツだけ（1着' . number_format( HB_ST_SUIT ) . '円）の数', 'number', 'min="0" max="20" placeholder="0"' );
 	echo '</div><p class="hb-st__fee">1年分の料金（税込）：<strong>' . esc_html( number_format( hb_st_fee( $d ) ) ) . '円</strong></p>';
 	echo '<p><label><input type="checkbox" name="hb_st[paid]" value="1" ' . checked( $d['paid'], '1', false ) . '> 今の1年分のお支払いが済んでいる</label></p>';
 	echo '<p><label>預かったもの<textarea name="hb_st[items]" rows="4" placeholder="例：BC（黒・M）、レギュレーター、フィン、ドライスーツ（青）。傷や不具合があればここに">' . esc_textarea( $d['items'] ) . '</textarea></label></p>';
@@ -190,9 +194,50 @@ var s=q('start'),e=q('end'),a=q('set'),u=q('suit');
 function p(n){return (n<10?'0':'')+n;}
 s.addEventListener('change',function(){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s.value);if(!m)return;var d=new Date(Date.UTC(+m[1]+1,+m[2]-1,+m[3]-1));e.value=d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate());});
 function fee(){b.querySelector('.hb-st__fee strong').textContent=((+a.value||0)*b.dataset.set+(+u.value||0)*b.dataset.suit).toLocaleString('ja-JP')+'円';}
-a.addEventListener('input',fee);u.addEventListener('input',fee);})();</script>
+a.addEventListener('input',fee);u.addEventListener('input',fee);
+var f=b.querySelector('.hb-st__find'),i=f.querySelector('input'),h=f.querySelector('.hb-st__hits'),t,no=0;
+i.addEventListener('keydown',function(ev){if(ev.key==='Enter')ev.preventDefault();});
+i.addEventListener('input',function(){clearTimeout(t);var me=++no,w=i.value.trim();if(!w){h.textContent='';return;}t=setTimeout(function(){
+var d=new FormData();d.append('action','hb_st_find');d.append('nonce',f.dataset.nonce);d.append('q',w);
+fetch(ajaxurl,{method:'POST',body:d,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(r){if(me!==no)return;h.textContent='';if(!r.success)throw 0;
+if(!r.data.length){h.textContent='見つかりませんでした。下にそのまま入力してください。';return;}
+r.data.forEach(function(c){var k=document.createElement('button');k.type='button';k.className='button';k.textContent=[c.name,c.tel,c.mail,c.from].filter(Boolean).join(' ／ ');
+k.addEventListener('click',function(){var n=document.getElementById('title');n.value=c.name;n.dispatchEvent(new Event('input',{bubbles:true}));var l=document.getElementById('title-prompt-text');if(l)l.classList.add('screen-reader-text');q('tel').value=c.tel;q('mail').value=c.mail;h.textContent=c.name+' 様を入れました。';i.value='';});h.appendChild(k);});
+}).catch(function(){if(me===no)h.textContent='さがせませんでした。ページを開き直してください。';});},300);});})();</script>
 	<?php
 }
+
+/** お客様の候補（ログイン中の編集者以上だけ）。名簿を増やすときはここに足す */
+function hb_st_find_customers( $word ) {
+	$found = array();
+	$add   = function ( $name, $tel, $mail, $from ) use ( &$found ) {
+		$key = preg_replace( '/\s+/u', '', $name ) . '|' . preg_replace( '/\D/', '', $tel );
+		if ( '' !== $name && ! isset( $found[ $key ] ) ) {
+			$found[ $key ] = array( 'name' => $name, 'tel' => $tel, 'mail' => $mail, 'from' => $from );
+		}
+	};
+	$args = array( 'post_status' => 'private', 'posts_per_page' => 20, 's' => $word, 'orderby' => 'date', 'order' => 'DESC', 'no_found_rows' => true );
+	foreach ( get_posts( array( 'post_type' => 'hb_storage', 'suppress_filters' => false ) + $args ) as $p ) {
+		$d = hb_st_get( $p->ID );
+		$add( $p->post_title, $d['tel'], $d['mail'], '器材預かり' );
+	}
+	foreach ( get_posts( array( 'post_type' => 'hb_inquiry', 'suppress_filters' => false ) + $args ) as $p ) {
+		$v = array();
+		foreach ( array( 'お名前', '電話', 'メール' ) as $k ) {
+			$v[ $k ] = preg_match( '/^' . $k . '：(.*)$/mu', $p->post_content, $m ) ? trim( $m[1] ) : '';
+		}
+		$add( $v['お名前'], $v['電話'], $v['メール'], '予約フォーム' );
+	}
+	return array_slice( array_values( $found ), 0, 10 );
+}
+
+add_action( 'wp_ajax_hb_st_find', function () {
+	if ( ! check_ajax_referer( 'hb_st_find', 'nonce', false ) || ! current_user_can( HB_ST_CAP ) ) {
+		wp_send_json_error( null, 403 );
+	}
+	$q = isset( $_POST['q'] ) ? sanitize_text_field( wp_unslash( $_POST['q'] ) ) : '';
+	wp_send_json_success( '' === $q ? array() : hb_st_find_customers( $q ) );
+} );
 
 /** どの操作で保存しても「非公開」にする（ゴミ箱と作りかけはそのまま） */
 add_filter( 'wp_insert_post_data', function ( $data ) {
@@ -470,6 +515,7 @@ add_action( 'admin_head', function () {
 .hb-st-b.is-soon{background:#FCE9B8;color:#5C4300}.hb-st-b.is-over{background:#F9D9CE;color:#8A2A0B}.hb-st-b.is-back{background:#eee;color:#555}
 .hb-st label{font-weight:600}.hb-st input:not([type=checkbox]),.hb-st textarea{display:block;width:100%;margin-top:4px;font-weight:400}
 .hb-st__row{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}@media(max-width:600px){.hb-st__row{grid-template-columns:1fr}}
+.hb-st__find{padding:12px;margin:0 0 14px;background:#f6f7f7;border:1px solid #dcdcde;border-radius:6px}.hb-st__hits{margin-top:8px}.hb-st__hits .button{display:block;width:100%;margin-top:6px;text-align:left;white-space:normal;height:auto}
 .hb-st__fee{font-size:15px;padding:8px 12px;background:#E3ECEC;border-radius:6px}.hb-st__log{color:#555;border-top:1px solid #ddd;padding-top:10px}
 .hb-st-no strong{font-size:20px}.post-type-hb_storage .row-actions{position:static}
 </style>
