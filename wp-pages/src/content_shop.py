@@ -7,10 +7,11 @@ LINE = "https://page.line.me/umv5922r"
 SHEET = "/wp-content/uploads/2026/12/highbridge-student-wetsuit-order.pdf"
 FISHCAT = "https://acrobat.adobe.com/id/urn:aaid:sc:AP:2b8ff17a-45da-4f7c-aec3-3a012b658054"
 
-# 商品の写真は「お店の商品」のアイキャッチ（hb-tshirt.webp / hb-hoodie-front.webp）。ここは2枚目の写真
+# 商品の写真は「お店の商品」のアイキャッチ（hb-tshirt / hb-trainer / hb-hoodie-front。ロングTシャツは写真待ち）。ここは2枚目の写真
 PHOTOS = [
     ("/wp-content/uploads/2026/12/hb-tshirt-masa.webp", "チャコールのハイブリッジTシャツを着たまさ", "Tシャツの前。写真はチャコール"),
     ("/wp-content/uploads/2026/12/hb-hoodie-back.webp", "ハイブリッジパーカーの背中。女川と石巻のダイビングポイントの名前と海の生き物の絵", "パーカーの背中。竹浦と狐崎のポイントの名前と、海の生き物の絵入り"),
+    ("/wp-content/uploads/2026/12/hb-hoodie-colors.webp", "お店にかかった、ベージュとチャコール系のハイブリッジパーカー", "パーカーのベージュとチャコール系"),
 ]
 
 
@@ -113,7 +114,7 @@ def page():
         H("ハイブリッジのグッズ", anchor="goods"),
         SC('[hb_shop_items kind="goods"]'),
         G([PHOTO(*x) for x in PHOTOS], "hb-shop-more"),
-        P("写真の色が、いつもあるとはかぎりません。サイズや色、在庫はお問い合わせください。ほかの雑貨は、お店でご覧ください。"),
+        P("写真の色のほかは、在庫をお問い合わせください。ほかの雑貨は、お店でご覧ください。"),
     ], "hb-band--mist")
     buy = BAND([
         H("買い方・お問い合わせ", anchor="buy"),
