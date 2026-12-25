@@ -7,6 +7,17 @@ LINE = "https://page.line.me/umv5922r"
 SHEET = "/wp-content/uploads/2026/12/highbridge-student-wetsuit-order.pdf"
 FISHCAT = "https://acrobat.adobe.com/id/urn:aaid:sc:AP:2b8ff17a-45da-4f7c-aec3-3a012b658054"
 
+# 商品の写真は「お店の商品」のアイキャッチ（hb-tshirt.webp / hb-hoodie-front.webp）。ここは2枚目の写真
+PHOTOS = [
+    ("/wp-content/uploads/2026/12/hb-tshirt-masa.webp", "チャコールのハイブリッジTシャツを着たまさ", "Tシャツの前。写真はチャコール"),
+    ("/wp-content/uploads/2026/12/hb-hoodie-back.webp", "ハイブリッジパーカーの背中。女川と石巻のダイビングポイントの名前と海の生き物の絵", "パーカーの背中。竹浦と狐崎のポイントの名前と、海の生き物の絵入り"),
+]
+
+
+def PHOTO(src, alt, cap):
+    return IMG(src, alt).replace("</figure>", f'<figcaption class="wp-element-caption">{cap}</figcaption></figure>')
+
+
 # 名前, 主なもの, [(リンクの文字, URL)]
 MAKERS = [
     ("BEUCHAT（ブシャ）", "ウェットスーツ、BCなど", [("GD OUTDOORのサイト", "https://www.gdoutdoor.co.jp/product/beuchatTop")]),
@@ -101,7 +112,8 @@ def page():
     goods = BAND([
         H("ハイブリッジのグッズ", anchor="goods"),
         SC('[hb_shop_items kind="goods"]'),
-        P("ほかの雑貨は、お店でご覧ください。サイズや色、在庫はお問い合わせください。"),
+        G([PHOTO(*x) for x in PHOTOS], "hb-shop-more"),
+        P("写真の色が、いつもあるとはかぎりません。サイズや色、在庫はお問い合わせください。ほかの雑貨は、お店でご覧ください。"),
     ], "hb-band--mist")
     buy = BAND([
         H("買い方・お問い合わせ", anchor="buy"),
