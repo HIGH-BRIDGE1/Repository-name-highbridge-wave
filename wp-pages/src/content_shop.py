@@ -27,6 +27,9 @@ MAKERS = [
     ("ゼロ", "ドライスーツ、ウェットスーツ", [("メーカーのサイト", "https://zero-zero.co.jp/"), ("シミュレーションで選ぶ", "https://zero-zero.co.jp/simulation")]),
     ("GULL（ガル）", "マスク、フィン、ブーツなど", [("メーカーのサイト", "https://gull.kinugawa-net.co.jp/")]),
     ("TUSA（ツサ）", "マスク、フィン、BCなど", [("メーカーのサイト", "https://www.tusa.net/")]),
+    ("OrcaTorch（オルカトーチ）", "水中ライト", [("GD OUTDOORのサイト", "https://www.gdoutdoor.co.jp/product/orcatorchTop")]),
+    ("フィッシュアイ（Fisheye）", "カメラのハウジング、水中ライトなど", [("メーカーのサイト", "https://www.fisheye-jp.com/")]),
+    ("RGBlue（アールジーブルー）", "水中ライト", [("メーカーのサイト", "https://rgblue.jp/")]),
     ("モビーズ（モビーディック）", "ドライスーツ、ウェットスーツ", [("メーカーのサイト", "https://www.mobby.co.jp/"), ("色を選んでみる", "https://www.mobby.co.jp/color/")]),
 ]
 
@@ -91,6 +94,7 @@ def page():
     gear = BAND([
         H("ダイビング器材の販売", anchor="gear"),
         P("次のメーカーの器材をお取り寄せできます。気になるものが決まっていなくても、お気軽にご相談ください。"),
+        P("<strong>ハイブリッジ価格</strong>や、いくつか組み合わせた<strong>セット価格</strong>もお出しできます。金額はお問い合わせください。"),
         UL([maker(*m) for m in MAKERS], "hb-makers"),
         SC('[hb_shop_items kind="gear"]'),
         H("モビーズのドライスーツ", 3, "drysuit"),
@@ -128,7 +132,7 @@ def page():
         BTNS([BTN("LINEで相談", LINE, "hb-btn-line", True), BTN("電話 050-1720-7001", TEL, "is-style-outline")]),
         P("お店の営業時間は11:00〜16:00、土曜日は13:00〜16:00です。火曜日・木曜日はお店がお休みです。海に出ている間は電話に出られないことがあります。", "hb-note"),
     ], "hb-band--ink")
-    return "\n\n".join([head, storage, gear, overhaul, fish, goods, buy])
+    return "\n\n".join([head, SC("[hb_campaigns]"), storage, gear, overhaul, fish, goods, buy])
 
 
 if __name__ == "__main__":
