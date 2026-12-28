@@ -8,7 +8,8 @@ def H(s,l=2,a=''):
     if a: at['anchor']=a
     return f'<!-- wp:heading{" "+json.dumps(at) if at else ""} -->\n<h{l} class="wp-block-heading"{f" id=\"{a}\"" if a else ""}>{s}</h{l}>\n<!-- /wp:heading -->'
 def L(xs): return '<!-- wp:list -->\n<ul class="wp-block-list">'+'\n\n'.join(f'<!-- wp:list-item -->\n<li>{x}</li>\n<!-- /wp:list-item -->' for x in xs)+'</ul>\n<!-- /wp:list -->'
-def T(h,rs): return '<!-- wp:table -->\n<figure class="wp-block-table"><table class="has-fixed-layout"><thead><tr>'+''.join(f'<th>{x}</th>' for x in h)+'</tr></thead><tbody>'+''.join('<tr>'+''.join(f'<td>{x}</td>' for x in r)+'</tr>' for r in rs)+'</tbody></table></figure>\n<!-- /wp:table -->'
+# hb-table-plain を付けないと、スマホで2列目が消える
+def T(h,rs): return '<!-- wp:table {"className":"hb-table-plain hb-table-recruit"} -->\n<figure class="wp-block-table hb-table-plain hb-table-recruit"><table class="has-fixed-layout"><thead><tr>'+''.join(f'<th>{x}</th>' for x in h)+'</tr></thead><tbody>'+''.join('<tr>'+''.join(f'<td>{x}</td>' for x in r)+'</tr>' for r in rs)+'</tbody></table></figure>\n<!-- /wp:table -->'
 def B(xs): return '<!-- wp:buttons -->\n<div class="wp-block-buttons">'+'\n\n'.join(f'<!-- wp:button{" "+json.dumps({"className":"is-style-outline"}) if o else ""} -->\n<div class="wp-block-button{" is-style-outline" if o else ""}"><a class="wp-block-button__link wp-element-button" href="{u}">{t}</a></div>\n<!-- /wp:button -->' for t,u,o in xs)+'</div>\n<!-- /wp:buttons -->'
 def G(tag,cls,xs): return f'<!-- wp:group {json.dumps({"tagName":tag,"className":cls,"layout":{"type":"default"}})} -->\n<{tag} class="wp-block-group {cls}">'+'\n\n'.join(xs)+f'</{tag}>\n<!-- /wp:group -->'
 def page(crumb,h1,lead,secs):
